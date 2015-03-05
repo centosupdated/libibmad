@@ -1,13 +1,16 @@
 Summary: OpenFabrics Alliance InfiniBand MAD library
 Name: libibmad
-Version: 1.3.9
-Release: 3%{?dist}
+Version: 1.3.11
+Release: 1%{?dist}
 License: GPLv2 or BSD
 Group: System Environment/Libraries
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Source: http://www.openfabrics.org/downloads/management/%{name}-%{version}.tar.gz
 Url: http://www.openfabrics.org/
-BuildRequires: libibumad-devel = 1.3.8, libtool, glibc-static
+BuildRequires: libibumad-devel = 1.3.9, libtool, glibc-static
+%ifnarch ia64 %{sparc}
+BuildRequires: valgrind-devel
+%endif
 Requires(post): /sbin/ldconfig
 Requires(postun): /sbin/ldconfig
 ExcludeArch: s390 s390x
@@ -37,7 +40,11 @@ Static version of the libibmad library
 %setup -q
 
 %build
+%ifnarch ia64 %{sparc}
+%configure --with-valgrind
+%else
 %configure
+%endif
 make %{?_smp_mflags}
 
 %install
@@ -67,6 +74,11 @@ rm -rf %{buildroot}
 %{_libdir}/libibmad.a
 
 %changelog
+* Thu Oct 09 2014 Doug Ledford <dledford@redhat.com> - 1.3.11-1
+- Update to latest upstream release (dependency for another package)
+- Enable valgrind in build
+- Related: bz1092538
+
 * Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.3.9-3
 - Mass rebuild 2013-12-27
 
